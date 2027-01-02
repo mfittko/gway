@@ -26,11 +26,11 @@ Navigate to **Projects** in the sidebar to see all projects.
 ![Projects](../assets/screenshots/projects.png)
 
 The list shows:
-- **Name**: Project identifier
+- **Name**: Project name, with a link to the project page
+- **API Key**: Provider key, partially masked
 - **Status**: Active or Inactive
 - **Created**: Creation date
-- **Tokens**: Number of associated tokens
-- **Actions**: Edit, activate/deactivate
+- **Actions**: View, edit, generate a token, revoke all tokens
 
 ## Creating a Project
 

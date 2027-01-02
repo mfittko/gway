@@ -2,6 +2,7 @@ package admin
 
 import (
 	"bytes"
+	"html"
 	"html/template"
 	"io/fs"
 	"os"
@@ -82,8 +83,60 @@ func TestTokensListTemplate_TotalResponsesServedIsSum(t *testing.T) {
 	var buf bytes.Buffer
 	require.NoError(t, tmpl.ExecuteTemplate(&buf, "tokens/list.html", data))
 
-	expectedTotal := strconv.Itoa(upstream + cacheHits)
-	require.Contains(t, buf.String(), expectedTotal)
+	for _, want := range []string{"Upstream 12", "Cached 34", "Total 46"} {
+		assert.Contains(t, buf.String(), want)
+	}
+}
+
+// TestLists_NameEachRow checks that each row links to its details and that each action names its row.
+func TestLists_NameEachRow(t *testing.T) {
+	tmpl := parseTemplatesForTests(t)
+	render := func(page string, data map[string]any) string {
+		data["pagination"] = &Pagination{}
+		var buf bytes.Buffer
+		require.NoError(t, tmpl.ExecuteTemplate(&buf, page, data))
+		_, rows, found := strings.Cut(buf.String(), "<tbody>")
+		require.True(t, found)
+		return rows
+	}
+	actions := regexp.MustCompile(`<(?:a|button)[^>]* class="btn btn-outline[^>]*>`)
+	label := regexp.MustCompile(` aria-label="([^"]*)"`)
+	labels := func(body string) (got []string) {
+		for _, tag := range actions.FindAllString(body, -1) {
+			m := label.FindStringSubmatch(tag)
+			require.NotNil(t, m, tag)
+			got = append(got, html.UnescapeString(m[1]))
+		}
+		return got
+	}
+	const id, name = "b87dee9f-2c94-4ea1-a788-f2d81f170f1c", `A "B" <b>`
+	past, future := time.Now().Add(-time.Hour), time.Now().Add(time.Hour)
+
+	for _, tt := range []struct {
+		token  Token
+		action string
+	}{
+		{Token{IsActive: true, ExpiresAt: &future}, "Revoke token b87dee9f"},
+		{Token{ExpiresAt: &future}, "Reactivate token b87dee9f"},
+		{Token{IsActive: true, ExpiresAt: &past}, "Token b87dee9f is expired"},
+		{Token{IsActive: true}, "Revoke token b87dee9f"},
+		{Token{}, "Reactivate token b87dee9f"},
+	} {
+		tt.token.ID, tt.token.Token, tt.token.ProjectID = id, "sk-abcd****wxyz", "project-1"
+		body := render("tokens/list.html", map[string]any{"tokens": []Token{tt.token}, "projectNames": map[string]string{"project-1": name}})
+		assert.Regexp(t, `<a href="/tokens/`+id+`"[^>]*>b87dee9f</a>`, body)
+		assert.NotRegexp(t, "sk-|abcd|wxyz", body, "the list shows a part of the token")
+		assert.Equal(t, []string{"View project " + name, "Edit token b87dee9f", tt.action, "Generate new token for project " + name}, labels(body))
+	}
+
+	body := render("projects/list.html", map[string]any{"projects": []Project{{ID: "project-1", Name: name}}})
+	assert.Contains(t, body, `<a href="/projects/project-1">`+html.EscapeString(name)+`</a>`)
+	assert.Equal(t, []string{"View project " + name, "Edit project " + name, "Generate token for project " + name, "Revoke all tokens of project " + name}, labels(body))
+
+	body = render("projects/list.html", map[string]any{"projects": []Project{{ID: "project-1"}}})
+	assert.Contains(t, body, `<a href="/projects/project-1">project-1</a>`)
+	assert.Contains(t, labels(body), "Edit project project-1")
+	assert.Contains(t, body, `bulkRevokeTokens('project-1', 'project-1')`)
 }
 
 func TestTemplates_ExternalFilesHaveIntegrity(t *testing.T) {

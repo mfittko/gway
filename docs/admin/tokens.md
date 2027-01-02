@@ -29,23 +29,22 @@ The tokens list shows:
 
 | Column | Description |
 |--------|-------------|
-| **ID** | Truncated token identifier |
+| **ID** | First 8 characters of the token ID, with a link to the token details |
 | **Project** | Parent project name |
-| **Status** | Active, Expired, or Revoked |
-| **Created** | Creation timestamp |
+| **Requests & Cache** | Upstream: requests to the provider and their limit. Cached: answers from the cache. Total: the sum of both |
+| **Status** | Active, Expired, or Inactive (revoked) |
 | **Expires** | Expiration timestamp |
-| **Requests** | Usage count (used/limit) |
-| **Cached** | Cache hit count |
-| **Actions** | View, Edit, Revoke or Reactivate |
+| **Created** | Creation timestamp |
+| **Last Used** | Time of the last request to the provider |
+| **Actions** | View the project, edit, revoke or reactivate the token, generate a new token for the project |
 
 ### Token Status Indicators
 
 | Status | Indicator | Meaning |
 |--------|-----------|---------|
-| **Active** | 🟢 Green | Token is valid and usable |
-| **Expired** | 🟠 Orange | Token has passed expiration time |
-| **Revoked** | 🔴 Red | Token was manually deactivated |
-| **Rate Limited** | 🟡 Yellow | Request limit reached |
+| **Active** | 🟢 Green | Token is not expired and not revoked. A token that reached its request limit also shows this status |
+| **Expired** | 🔴 Red | Token has passed expiration time |
+| **Inactive** | 🔴 Red | Token was revoked |
 
 ### Filtering Tokens
 
@@ -125,15 +124,7 @@ Click on a token ID to view its details:
 
 ## Token Usage Metrics
 
-The Admin UI displays key usage metrics:
-
-| Metric | Description |
-|--------|-------------|
-| **REQUESTS** | Total requests made with this token |
-| **CACHED** | Requests served from cache |
-| **UPSTREAM** | Requests forwarded to OpenAI |
-| **LIMIT** | Max requests (∞ if unlimited) |
-| **REMAINING** | Requests until limit reached |
+The column **Requests & Cache** of the [tokens list](#tokens-list) shows the request counts of each token.
 
 ### Understanding Cache Statistics
 

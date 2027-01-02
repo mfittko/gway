@@ -33,9 +33,10 @@
                         </thead>
                         <tbody>
                             {{ range .projects }}
+                            {{ $name := stringOr .Name .ID }}
                             <tr>
                                 <td>
-                                    <strong>{{ .Name }}</strong>
+                                    <strong><a href="/projects/{{ .ID }}">{{ $name }}</a></strong>
                                 </td>
                                 <td>
                                     <code class="small">{{ obfuscateAPIKey .APIKey }}</code>
@@ -58,17 +59,17 @@
                                 </td>
                                 <td class="text-end">
                                     <div class="btn-group btn-group-sm">
-                                        <a href="/projects/{{ .ID }}" class="btn btn-outline-primary" title="View Details">
+                                        <a href="/projects/{{ .ID }}" class="btn btn-outline-primary" title="View Details" aria-label="View project {{ $name }}">
                                             <i class="bi bi-eye"></i>
                                         </a>
-                                        <a href="/projects/{{ .ID }}/edit" class="btn btn-outline-secondary" title="Edit">
+                                        <a href="/projects/{{ .ID }}/edit" class="btn btn-outline-secondary" title="Edit" aria-label="Edit project {{ $name }}">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <a href="/tokens/new?project_id={{ .ID }}" class="btn btn-outline-success" title="Generate Token">
+                                        <a href="/tokens/new?project_id={{ .ID }}" class="btn btn-outline-success" title="Generate Token" aria-label="Generate token for project {{ $name }}">
                                             <i class="bi bi-key"></i>
                                         </a>
-                                        <button type="button" class="btn btn-outline-danger" title="Revoke All Tokens" 
-                                                onclick="bulkRevokeTokens('{{ .ID }}', '{{ .Name }}')">
+                                        <button type="button" class="btn btn-outline-danger" title="Revoke All Tokens" aria-label="Revoke all tokens of project {{ $name }}"
+                                                onclick="bulkRevokeTokens('{{ .ID }}', '{{ $name }}')">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </div>

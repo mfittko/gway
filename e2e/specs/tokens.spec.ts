@@ -57,6 +57,23 @@ test.describe('Tokens Management', () => {
     await expect(page.getByRole('link', { name: 'Next' })).toHaveCount(0);
   });
 
+  test('should name each token row and open its details from the keyboard on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(`/tokens?project_id=${projectId}`);
+
+    const shortId = tokenId.slice(0, 8);
+    const row = page.locator('table tbody tr');
+    await expect(row.getByRole('cell').nth(2)).toHaveText(/^\s*Upstream 0\s*\/ ∞\s*\|\s*Cached 0\s*\|\s*Total 0\s*$/);
+
+    const link = row.getByRole('link', { name: shortId, exact: true });
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await page.getByRole('link', { name: 'View All Tokens' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`/tokens/${tokenId}`);
+  });
+
   test('should navigate to token edit page', async ({ page }) => {
     await page.goto('/tokens');
     

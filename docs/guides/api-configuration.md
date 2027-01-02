@@ -183,9 +183,9 @@ The aggregator:
 - Gracefully flushes pending stats on server shutdown
 
 In the Admin UI tokens list, you'll see:
-- **CACHED**: Number of cache-served responses for the token
-- **UPSTREAM**: Number of upstream-served responses (`request_count - cache_hit_count`)
-- **LIMIT**: Remaining requests until rate limit (or ∞ for unlimited tokens)
+- **Upstream**: Number of requests to the provider (`request_count`), followed by their limit (`max_requests`, or ∞ for unlimited tokens)
+- **Cached**: Number of answers from the cache (`cache_hit_count`). They do not count toward the limit
+- **Total**: Sum of both
 
 ### Usage Stats Aggregation
 

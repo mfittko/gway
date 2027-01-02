@@ -47,6 +47,7 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
+                                <th>ID</th>
                                 <th>Project</th>
                                 <th>Requests & Cache</th>
                                 <th>Status</th>
@@ -59,7 +60,10 @@
                         <tbody>
                             {{ range .tokens }}
                             {{ $project := .ProjectID }}{{ with index $.projectNames .ProjectID }}{{ $project = . }}{{ end }}
+                            {{/* The masked token is "****" for every hashed token, so the ID names the row. */}}
+                            {{ $shortID := printf "%.8s" .ID }}
                             <tr>
+                                <td><a href="/tokens/{{ .ID }}" class="font-monospace">{{ $shortID }}</a></td>
                                 <td>
                                     {{ if index $.projectNames .ProjectID }}
                                         {{ index $.projectNames .ProjectID }}
@@ -70,16 +74,16 @@
                                 <td>
                                     {{/* Upstream: COUNT / MAX | Cache: CACHED | Total: UPSTREAM + CACHED */}}
                                     <span class="badge bg-secondary" title="Upstream requests (quota)" data-bs-toggle="tooltip">
-                                        {{ .RequestCount }}
+                                        Upstream {{ .RequestCount }}
                                     </span>
                                     / {{ formatMaxRequests .MaxRequests }}
                                     <span class="text-muted">|</span>
                                     <span class="badge bg-success" title="Responses served from cache" data-bs-toggle="tooltip">
-                                        <i class="bi bi-hdd"></i> {{ .CacheHitCount }}
+                                        Cached {{ .CacheHitCount }}
                                     </span>
                                     <span class="text-muted">|</span>
                                     <span class="badge bg-primary" title="Total responses served" data-bs-toggle="tooltip">
-                                        <i class="bi bi-cloud-arrow-up"></i> {{ add .RequestCount .CacheHitCount }}
+                                        Total {{ add .RequestCount .CacheHitCount }}
                                     </span>
                                 </td>
                                 <td>
@@ -132,40 +136,40 @@
                                 </td>
                                 <td class="text-end">
                                     <div class="btn-group btn-group-sm">
-                                        <a href="/projects/{{ .ProjectID }}" class="btn btn-outline-primary" title="View Project">
+                                        <a href="/projects/{{ .ProjectID }}" class="btn btn-outline-primary" title="View Project" aria-label="View project {{ $project }}">
                                             <i class="bi bi-folder"></i>
                                         </a>
-                                        <a href="/tokens/{{ .ID }}/edit" class="btn btn-outline-warning" title="Edit Token">
+                                        <a href="/tokens/{{ .ID }}/edit" class="btn btn-outline-warning" title="Edit Token" aria-label="Edit token {{ $shortID }}">
                                             <i class="bi bi-pencil"></i>
                                         </a>
                                         {{ if .ExpiresAt }}
                                             {{ if .ExpiresAt.Before (now) }}
-                                                <button type="button" class="btn btn-outline-secondary" disabled title="Token is expired">
+                                                <button type="button" class="btn btn-outline-secondary" disabled title="Token is expired" aria-label="Token {{ $shortID }} is expired">
                                                     <i class="bi bi-clock-history"></i>
                                                 </button>
                                             {{ else if .IsActive }}
-                                                <button type="button" class="btn btn-outline-danger" title="Revoke Token {{ .ID }}"
+                                                <button type="button" class="btn btn-outline-danger" title="Revoke Token {{ .ID }}" aria-label="Revoke token {{ $shortID }}"
                                                         onclick="revokeToken('{{ .ID }}', '{{ $project }}')">
                                                     <i class="bi bi-x-circle"></i>
                                                 </button>
                                             {{ else }}
-                                                <button type="button" class="btn btn-outline-success" title="Reactivate Token {{ .ID }}"
+                                                <button type="button" class="btn btn-outline-success" title="Reactivate Token {{ .ID }}" aria-label="Reactivate token {{ $shortID }}"
                                                         onclick="reactivateToken('{{ .ID }}', '{{ $project }}')">
                                                     <i class="bi bi-arrow-clockwise"></i>
                                                 </button>
                                             {{ end }}
                                         {{ else if .IsActive }}
-                                            <button type="button" class="btn btn-outline-danger" title="Revoke Token {{ .ID }}"
+                                            <button type="button" class="btn btn-outline-danger" title="Revoke Token {{ .ID }}" aria-label="Revoke token {{ $shortID }}"
                                                     onclick="revokeToken('{{ .ID }}', '{{ $project }}')">
                                                 <i class="bi bi-x-circle"></i>
                                             </button>
                                         {{ else }}
-                                            <button type="button" class="btn btn-outline-success" title="Reactivate Token {{ .ID }}"
+                                            <button type="button" class="btn btn-outline-success" title="Reactivate Token {{ .ID }}" aria-label="Reactivate token {{ $shortID }}"
                                                     onclick="reactivateToken('{{ .ID }}', '{{ $project }}')">
                                                 <i class="bi bi-arrow-clockwise"></i>
                                             </button>
                                         {{ end }}
-                                        <a href="/tokens/new?project_id={{ .ProjectID }}" class="btn btn-outline-success" title="Generate New Token">
+                                        <a href="/tokens/new?project_id={{ .ProjectID }}" class="btn btn-outline-success" title="Generate New Token" aria-label="Generate new token for project {{ $project }}">
                                             <i class="bi bi-key"></i>
                                         </a>
                                     </div>

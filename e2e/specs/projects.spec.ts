@@ -35,6 +35,18 @@ test.describe('Projects Management', () => {
     await expect(anyBadge).toBeVisible();
   });
 
+  test('should name each project row and open its details on a phone', async ({ page }) => {
+    const id = await seed.createProject('0 "First" <b>'); // the list is sorted by name
+    const { name } = await seed.getProject(id);
+    await page.setViewportSize({ width: 375, height: 2000 }); // shows all rows, so only the width can hide the link
+    await page.goto('/projects');
+
+    const link = page.getByRole('link', { name, exact: true });
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await link.click();
+    await expect(page).toHaveURL(`/projects/${id}`);
+  });
+
   test('should navigate to project details', async ({ page }) => {
     // Navigate directly to the project details page to avoid pagination flakiness
     await page.goto(`/projects/${projectId}`);
